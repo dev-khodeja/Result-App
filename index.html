@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Result Processing System </title>
+
+  <!-- Bootstrap CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Basic page layout inspired by your UI images */
+    body {
+      min-height: 100vh;
+      background: url('background.jpg') center/cover no-repeat;
+      /* change background.jpg */
+      font-family: "Georgia", serif;
+      color: #222;
+    }
+
+    header {
+      background: rgba(255, 245, 236, 0.95);
+      text-align: center;
+      padding: 18px 0;
+      border-bottom: 1px solid #ccc;
+      font-size: 36px;
+      letter-spacing: 1px;
+      display: flex;
+      place-items: center;
+      justify-content: center;
+    }
+
+    .card-custom {
+      background: rgba(255, 250, 245, 0.92);
+      border: 1px solid #bfb1a3;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-green {
+      background: #2e8b3a;
+      color: white;
+    }
+
+    .section-title {
+      font-size: 28px;
+      text-align: center;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    label {
+      font-weight: 500;
+    }
+
+    /* Responsive arrangement similar to your UI */
+    @media (min-width: 992px) {
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+
+    }
+
+    @media (max-width:790px) {
+      .admin {
+        margin-top: 40px;
+      }
+    }
+
+    /* small refinements */
+    .search-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .result-panel {
+      min-height: 160px;
+      padding: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="assets/image/download-removebg-preview.png" height="60px"
+      width="60px" alt="">
+    <h3>DMMC</h3>
+  </header>
+
+  <div class="container my-4">
+    <div class="main-grid">
+
+      <!-- Left: For Students (Search) -->
+      <section class="for-students card-custom py-5">
+        <div class="container text-center">
+          <h2 class="mb-4">For Students</h2>
+          <p>Dear Students Check your details results in one place!</p>
+          <a href="user.html" class="btn btn-primary btn-lg mt-3">
+            Click Here
+          </a>
+        </div>
+      </section>
+
+      <!-- Right: Admin Login & Add Student -->
+      <div class=" admin card card-custom p-4">
+        <div class="section-title">Admin Login</div>
+
+        <form id="adminLoginForm" class="mb-3">
+          <div class="mb-2 text-center">
+            <label for="adminUsername">Username</label>
+            <input id="adminUsername" class="form-control" value="" placeholder="admin" />
+          </div>
+          <div class="mb-2 text-center">
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" type="password" class="form-control" placeholder="password" />
+          </div>
+          <div class="text-center mt-2">
+            <button class="btn btn-green" type="submit">Login</button>
+          </div>
+        </form>
+
+        <hr>
+        <div id="adminPanel" style="display:none;">
+          <div class="section-title">Add Student Details</div>
+
+          <form id="addStudentForm">
+            <div class="mb-2 d-flex">
+              <label class="col-4">Full name :</label>
+              <input id="fullName" class="form-control flex-grow-1" required />
+            </div>
+
+            <div class="mb-2 d-flex">
+              <label class="col-4">Reg No :</label>
+              <input id="regNo" class="form-control flex-grow-1" required />
+            </div>
+
+            <div class="mb-2 d-flex">
+              <label class="col-4">Email :</label>
+              <input id="email" type="email" class="form-control flex-grow-1" />
+            </div>
+
+            <div class="mb-2 d-flex">
+              <label class="col-4">Gender :</label>
+              <div class="flex-grow-1">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="gender" value="Male" checked> <label
+                    class="form-check-label">Male</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="gender" value="Female"> <label
+                    class="form-check-label">Female</label>
+                </div>
+              </div>
+            </div>
+
+            <hr>
+
+            <div class="mb-2">
+              <label>Enter marks for subjects (0-100)</label>
+            </div>
+
+            <div id="subjectsList">
+              <!-- Sample 3 subjects -->
+              <div class="mb-2 d-flex align-items-center">
+                <input class="form-control me-2" placeholder="Subject name (e.g. Math)" value="Math">
+                <input class="form-control me-2 marks" placeholder="Marks" type="number" min="0" max="100" value="75">
+              </div>
+
+              <div class="mb-2 d-flex align-items-center">
+                <input class="form-control me-2" placeholder="Subject name (e.g. Physics)" value="Physics">
+                <input class="form-control me-2 marks" placeholder="Marks" type="number" min="0" max="100" value="80">
+              </div>
+
+              <div class="mb-2 d-flex align-items-center">
+                <input class="form-control me-2" placeholder="Subject name (e.g. Chemistry)" value="Chemistry">
+                <input class="form-control me-2 marks" placeholder="Marks" type="number" min="0" max="100" value="68">
+              </div>
+            </div>
+
+            <div class="mb-2 d-flex gap-2">
+              <button id="addSubjectBtn" type="button" class="btn btn-outline-secondary">+ Add Subject</button>
+              <button class="btn btn-primary ms-auto" type="submit">Save Student</button>
+            </div>
+          </form>
+
+          <div id="adminMessage" class="mt-2"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS and dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Simple in-memory student database (for prototype)
+    const students = [
+      {
+        reg: '20502004778',
+        name: 'Jemi Akter',
+        email: 'jemi24@google.com',
+        gender: 'Female',
+        subjects: [
+          { name: 'Math', marks: 85 },
+          { name: 'Physics', marks: 78 },
+          { name: 'Chemistry', marks: 72 }
+        ]
+      },
+      {
+        reg: '2023-002',
+        name: 'Rafi Ahmed',
+        email: 'rafi@example.com',
+        gender: 'Male',
+        subjects: [
+          { name: 'Math', marks: 65 },
+          { name: 'Physics', marks: 70 },
+          { name: 'Chemistry', marks: 60 }
+        ]
+      }
+    ];
+
+    // Utility: compute GPA for a student's subjects
+    // Simple rule for prototype: gradepoint = (marks / 25) capped at 4.0
+    function computeGPA(subjects) {
+      if (!subjects || subjects.length === 0) return 0;
+      const gps = subjects.map(s => {
+        let gp = s.marks / 25.0;
+        if (gp > 4) gp = 4.0;
+        // keep two decimals
+        return Math.round(gp * 100) / 100;
+      });
+      const sum = gps.reduce((a, b) => a + b, 0);
+      const gpa = Math.round((sum / gps.length) * 100) / 100;
+      return { gpa, perSub: gps };
+    }
+
+    // Render student result panel
+    function renderResult(student) {
+      const { gpa, perSub } = computeGPA(student.subjects);
+      let html = `<h5>${student.name} <small class="text-muted">(${student.reg})</small></h5>`;
+      html += `<p><strong>Email:</strong> ${student.email || 'N/A'} &nbsp; <strong>Gender:</strong> ${student.gender}</p>`;
+      html += `<table class="table table-sm"><thead><tr><th>Subject</th><th>Marks</th><th>Grade Point</th></tr></thead><tbody>`;
+      student.subjects.forEach((s, idx) => {
+        html += `<tr><td>${s.name}</td><td>${s.marks}</td><td>${perSub[idx].toFixed(2)}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      html += `<div><strong>Semester GPA:</strong> <span class="badge bg-success">${gpa.toFixed(2)}</span></div>`;
+      return html;
+    }
+
+  
+    // Admin login (very simple prototype)
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('adminUsername').value.trim();
+      const p = document.getElementById('adminPassword').value;
+      // simple credentials
+      if (u === 'admin' && p === 'admin123') {
+        window.location.href = "admin.html";
+      } else {
+        document.getElementById('msg').innerText = "Invalid username or password!";
+      }
+    });
+
+
+
+    // Add subject dynamically
+    document.getElementById('addSubjectBtn').addEventListener('click', () => {
+      const div = document.createElement('div');
+      div.className = 'mb-2 d-flex align-items-center';
+      div.innerHTML = `
+        <input class="form-control me-2" placeholder="Subject name (e.g. English)" >
+        <input class="form-control me-2 marks" placeholder="Marks" type="number" min="0" max="100" value="0">
+        <button type="button" class="btn btn-sm btn-outline-danger remove-subj">Remove</button>
+      `;
+      document.getElementById('subjectsList').appendChild(div);
+
+      div.querySelector('.remove-subj').addEventListener('click', () => div.remove());
+    });
+
+    // Save student
+    document.getElementById('addStudentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('fullName').value.trim();
+      const reg = document.getElementById('regNo').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const gender = document.querySelector('input[name="gender"]:checked').value;
+
+      if (!name || !reg) {
+        document.getElementById('adminMessage').innerHTML = '<div class="text-danger">Full name এবং Reg No অবশ্যই লাগবে।</div>';
+        return;
+      }
+
+      // collect subjects
+      const subjectRows = Array.from(document.querySelectorAll('#subjectsList > div'));
+      const subs = subjectRows.map(r => {
+        const inputs = r.querySelectorAll('input');
+        const subjName = inputs[0].value || 'Subject';
+        let marks = parseFloat(inputs[1].value) || 0;
+        if (marks < 0) marks = 0;
+        if (marks > 100) marks = 100;
+        return { name: subjName, marks };
+      });
+
+      // check duplicate reg
+      if (students.some(s => s.reg.toLowerCase() === reg.toLowerCase())) {
+        document.getElementById('adminMessage').innerHTML = '<div class="text-danger">এই রেজিস্ট্রেশন নম্বরটি ইতিমধ্যেই আছে।</div>';
+        return;
+      }
+
+      const newStudent = { reg, name, email, gender, subjects: subs };
+      students.push(newStudent);
+      document.getElementById('adminMessage').innerHTML = `<div class="text-success">Student saved. Total students: ${students.length}</div>`;
+      // clear form (optional)
+      document.getElementById('addStudentForm').reset();
+    });
+
+    // allow pressing Enter in search input
+    document.getElementById('searchReg').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') { document.getElementById('btnSearch').click(); e.preventDefault(); }
+    });
+
+  </script>
+</body>
+
+</html>

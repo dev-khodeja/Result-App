@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Result Processing System </title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+
+  <header>
+    <nav class="navbar navbar-expand-lg topbar">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#"><img
+            src="assets/image/download-removebg-preview.png" height="50"
+            width="50" alt="logo"></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+          aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon bg-light rounded"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+
+            <!-- Dashboard -->
+            <li class="nav-item"><a class="nav-link" href="#" id="btnDashboard">Dashboard</a></li>
+
+            <!-- Students -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Students</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#" id="btnAddStudent">Add Students</a></li>
+                <li><a class="dropdown-item" href="#" id="btnRemoveStudent">Remove Students</a></li>
+              </ul>
+            </li>
+
+            <!-- Branch -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Branch</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">CSE</a></li>
+                <li><a class="dropdown-item" href="#">EEE</a></li>
+                <li><a class="dropdown-item" href="#">CIVIL</a></li>
+              </ul>
+            </li>
+
+            <!-- Semester -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Semester</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Semester 1</a></li>
+                <li><a class="dropdown-item" href="#">Semester 2</a></li>
+                <li><a class="dropdown-item" href="#">Semester 3</a></li>
+                <li><a class="dropdown-item" href="#">Semester 4</a></li>
+                <li><a class="dropdown-item" href="#">Semester 5</a></li>
+                <li><a class="dropdown-item" href="#">Semester 6</a></li>
+                <li><a class="dropdown-item" href="#">Semester 7</a></li>
+                <li><a class="dropdown-item" href="#">Semester 8</a></li>
+              </ul>
+            </li>
+
+            <!-- Subject -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Subject</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Algorithm</a></li>
+                <li><a class="dropdown-item" href="#">Structured Programming Language</a></li>
+                <li><a class="dropdown-item" href="#">Data Structures</a></li>
+                <li><a class="dropdown-item" href="#">Database Management Systems</a></li>
+                <li><a class="dropdown-item" href="#">Computer Networks</a></li>
+                <li><a class="dropdown-item" href="#">Software Engineering</a></li>
+                <li><a class="dropdown-item" href="#">Theory of Computation</a></li>
+                <li><a class="dropdown-item" href="#">Computer Networking</a></li>
+                <li><a class="dropdown-item" href="#">Embedded System Programming</a></li>
+              </ul>
+            </li>
+
+            <!-- Settings & Logout -->
+            <li class="nav-item"><a class="nav-link" href="#">Settings</a></li>
+            <li class="nav-item"><a class="nav-link" href="index.html">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+
+
+  <!-- MAIN CONTENT -->
+  <div class="container content-area">
+
+    <!-- Dashboard placeholder -->
+    <div id="dashboardSection">
+      <h2 class="text-center mt-5">Welcome Admin!</h2>
+    </div>
+
+
+    <!-- Dashboard cards (visual summary) -->
+    <section class="dash-grid mb-4">
+      <div class="dash-card g-red">
+        <p>No. of Students</p>
+        <div class="num" id="card-students">12</div>
+      </div>
+
+      <div class="dash-card g-blue">
+        <p>Semesters listed</p>
+        <div class="num" id="card-sems">7</div>
+      </div>
+
+      <div class="dash-card g-green">
+        <p>Branches listed</p>
+        <div class="num" id="card-branch">3</div>
+      </div>
+
+      <div class="dash-card g-gold">
+        <p>Subjects listed</p>
+        <div class="num" id="card-subj">71</div>
+      </div>
+
+      <div class="dash-card g-purple">
+        <p>Results declared</p>
+        <div class="num" id="card-results">4</div>
+      </div>
+    </section>
+
+    <!-- Student search area -->
+    <section class="student-area">
+      <h2 class="text-center">For Students</h2>
+      <hr />
+      <div class="row align-items-end g-3">
+        <div class="col-md-4">
+          <label class="big">Branch :</label>
+          <select class="form-select" id="selBranch">
+            <option value="">All Branches</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="big">Semester :</label>
+          <select class="form-select" id="selSemester">
+            <option value="">All Semesters</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="big">Enter Reg No :</label>
+          <input class="form-control" id="regNoInput" placeholder="" />
+        </div>
+
+        <div class="col-12 mt-3 text-end">
+          <button class="search-btn" id="btnSearch">Search</button>
+          <button class="btn btn-outline-secondary" id="btnReset">Reset</button>
+        </div>
+      </div>
+
+      <!-- result area -->
+      <div id="resultArea" class="result-card"></div>
+    </section>
+
+    <!-- Add Students Form -->
+    <div id="addStudentSection" class="card card-shadow p-4 d-none">
+      <h3 class="mb-3">Add Student</h3>
+      <form id="studentForm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="stuName" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="stuEmail" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Gender</label>
+            <select class="form-select" id="stuGender" required>
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Registration No</label>
+            <input type="text" class="form-control" id="stuReg" placeholder="e.g. R2023-001" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Session</label>
+            <input type="text" class="form-control" id="stuSession" placeholder="2023-24" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Branch</label>
+            <select class="form-select" id="stuBranch">
+              <option value="">Select</option>
+              <option>CSE</option>
+              <option>EEE</option>
+              <option>CIVIL</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Semester</label>
+            <select class="form-select" id="stuSemester">
+              <option value="">Select</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+              <option>7</option>
+              <option>8</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Subject</label>
+            <select class="form-select" id="stuSubject">
+              <option value="">Select</option>
+              <option>Data Structures</option>
+              <option>Algorithm</option>
+              <option>Software Engineering</option>
+              <option>Database Management Systems</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-success">Add Student</button>
+          <button type="reset" class="btn btn-secondary">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Remove Students Section -->
+    <div id="removeStudentSection" class="card card-shadow p-4 d-none">
+      <h3>Remove Students</h3>
+      <p class="text-muted">Below is a sample list of added students:</p>
+      <table class="table table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th>Reg No</th>
+            <th>Name</th>
+            <th>Branch</th>
+            <th>Semester</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  </main>
+
+
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="assets/js/script.js"></script>
+</body>
+
+</html>

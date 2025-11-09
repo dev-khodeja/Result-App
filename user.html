@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Result Processing System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #fff;
+      color: #222;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 40px 0;
+    }
+    .container {
+      max-width: 850px;
+    }
+    .card {
+      border: 1px solid #e6e6e6;
+    }
+    .result-section {
+      margin-top: 30px;
+      display: none;
+    }
+    .table th {
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h3 class="text-center mb-4 fw-semibold">Student Result</h3>
+    
+    <!-- Search Section -->
+    <div class="card p-4 mb-3">
+      <label for="regNo" class="form-label fw-semibold">Search your result by Registration No.</label>
+      <div class="input-group">
+        <input type="text" id="regNo" class="form-control" placeholder="Enter Registration No ">
+        <button class="btn btn-success" id="searchBtn">Click here</button>
+      </div>
+    </div>
+
+    <!-- Result Section -->
+    <div class="card p-4 result-section" id="resultSection">
+      <h5>Student Details</h5>
+      <p><strong>Name:</strong> <span id="studentName"></span></p>
+      <p><strong>Department:</strong> <span id="studentDept"></span></p>
+      <p><strong>Session:</strong> <span id="studentSession"></span></p>
+
+      <div class="row mt-3">
+        <div class="col-md-6">
+          <label for="semesterSelect" class="form-label fw-semibold">Select Semester</label>
+          <select id="semesterSelect" class="form-select">
+            <option selected disabled>Choose...</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="typeSelect" class="form-label fw-semibold">Select Result Type</label>
+          <select id="typeSelect" class="form-select">
+            <option selected disabled>Choose...</option>
+            <option value="assignment">Assignment</option>
+            <option value="classtest">Class Test</option>
+            <option value="final">Semester Final</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="marksSection" class="mt-4"></div>
+      <div id="overallSection" class="mt-4"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Demo Data (8 Semesters) ---
+   const studentData = {
+  "20502004780": {
+    name: "Israt Jerin Easha",
+    department: "Computer Science & Engineering",
+    session: "2020-21",
+    results: {
+      "Semester 1": {
+        assignment: [
+          { subject: "Programming Fundamentals", marks: 18 },
+          { subject: "Discrete Mathematics", marks: 17 },
+          { subject: "English Communication", marks: 20 },
+          { subject: "Physics", marks: 16 }
+        ],
+        classtest: [
+          { subject: "Programming Fundamentals", marks: 9 },
+          { subject: "Discrete Mathematics", marks: 8 },
+          { subject: "English Communication", marks: 10 },
+          { subject: "Physics", marks: 7 }
+        ],
+        final: [
+          { subject: "Programming Fundamentals", marks: 78 },
+          { subject: "Discrete Mathematics", marks: 74 },
+          { subject: "English Communication", marks: 81 },
+          { subject: "Physics", marks: 69 }
+        ]
+      },
+      "Semester 2": {
+        assignment: [
+          { subject: "Data Structures", marks: 19 },
+          { subject: "Computer Architecture", marks: 18 },
+          { subject: "Calculus II", marks: 20 },
+          { subject: "Statistics", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Data Structures", marks: 8 },
+          { subject: "Computer Architecture", marks: 9 },
+          { subject: "Calculus II", marks: 7 },
+          { subject: "Statistics", marks: 8 }
+        ],
+        final: [
+          { subject: "Data Structures", marks: 85 },
+          { subject: "Computer Architecture", marks: 79 },
+          { subject: "Calculus II", marks: 83 },
+          { subject: "Statistics", marks: 75 }
+        ]
+      },
+      "Semester 3": {
+        assignment: [
+          { subject: "Algorithms", marks: 20 },
+          { subject: "Digital Logic Design", marks: 19 },
+          { subject: "Object Oriented Programming", marks: 18 },
+          { subject: "Numerical Methods", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Algorithms", marks: 9 },
+          { subject: "Digital Logic Design", marks: 8 },
+          { subject: "Object Oriented Programming", marks: 9 },
+          { subject: "Numerical Methods", marks: 8 }
+        ],
+        final: [
+          { subject: "Algorithms", marks: 88 },
+          { subject: "Digital Logic Design", marks: 84 },
+          { subject: "Object Oriented Programming", marks: 82 },
+          { subject: "Numerical Methods", marks: 79 }
+        ]
+      },
+      "Semester 4": {
+        assignment: [
+          { subject: "Database Systems", marks: 17 },
+          { subject: "Microprocessors", marks: 18 },
+          { subject: "Software Engineering", marks: 20 },
+          { subject: "Linear Algebra", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Database Systems", marks: 10 },
+          { subject: "Microprocessors", marks: 8 },
+          { subject: "Software Engineering", marks: 9 },
+          { subject: "Linear Algebra", marks: 9 }
+        ],
+        final: [
+          { subject: "Database Systems", marks: 90 },
+          { subject: "Microprocessors", marks: 84 },
+          { subject: "Software Engineering", marks: 88 },
+          { subject: "Linear Algebra", marks: 86 }
+        ]
+      },
+      "Semester 5": {
+        assignment: [
+          { subject: "Operating Systems", marks: 20 },
+          { subject: "Computer Networks", marks: 19 },
+          { subject: "Theory of Computation", marks: 18 },
+          { subject: "Economics", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Operating Systems", marks: 9 },
+          { subject: "Computer Networks", marks: 8 },
+          { subject: "Theory of Computation", marks: 9 },
+          { subject: "Economics", marks: 7 }
+        ],
+        final: [
+          { subject: "Operating Systems", marks: 92 },
+          { subject: "Computer Networks", marks: 88 },
+          { subject: "Theory of Computation", marks: 79 },
+          { subject: "Economics", marks: 80 }
+        ]
+      },
+      "Semester 6": {
+        assignment: [
+          { subject: "Computer Graphics", marks: 19 },
+          { subject: "Compiler Design", marks: 18 },
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Digital Image Processing", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Computer Graphics", marks: 8 },
+          { subject: "Compiler Design", marks: 9 },
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Digital Image Processing", marks: 8 }
+        ],
+        final: [
+          { subject: "Computer Graphics", marks: 89 },
+          { subject: "Compiler Design", marks: 87 },
+          { subject: "Artificial Intelligence", marks: 91 },
+          { subject: "Digital Image Processing", marks: 84 }
+        ]
+      },
+      "Semester 7": {
+        assignment: [
+          { subject: "Machine Learning", marks: 20 },
+          { subject: "Neural Networks", marks: 19 },
+          { subject: "Data Mining", marks: 18 },
+          { subject: "Information Security", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Machine Learning", marks: 9 },
+          { subject: "Neural Networks", marks: 9 },
+          { subject: "Data Mining", marks: 8 },
+          { subject: "Information Security", marks: 8 }
+        ],
+        final: [
+          { subject: "Machine Learning", marks: 93 },
+          { subject: "Neural Networks", marks: 91 },
+          { subject: "Data Mining", marks: 85 },
+          { subject: "Information Security", marks: 88 }
+        ]
+      },
+      "Semester 8": {
+        assignment: [
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Cloud Computing", marks: 19 },
+          { subject: "Big Data Analytics", marks: 18 },
+          { subject: "Project Work", marks: 20 }
+        ],
+        classtest: [
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Cloud Computing", marks: 8 },
+          { subject: "Big Data Analytics", marks: 9 },
+          { subject: "Project Work", marks: 10 }
+        ],
+        final: [
+          { subject: "Artificial Intelligence", marks: 95 },
+          { subject: "Cloud Computing", marks: 92 },
+          { subject: "Big Data Analytics", marks: 89 },
+          { subject: "Project Work", marks: 97 }
+        ]
+      }
+    }
+  },
+
+  "20502004778": {
+    name: "Jemi Akter",
+    department: "Computer Science & Engineering",
+    session: "2020-21",
+        results: {
+      "Semester 1": {
+        assignment: [
+          { subject: "Programming Fundamentals", marks: 18 },
+          { subject: "Discrete Mathematics", marks: 17 },
+          { subject: "English Communication", marks: 20 },
+          { subject: "Physics", marks: 16 }
+        ],
+        classtest: [
+          { subject: "Programming Fundamentals", marks: 9 },
+          { subject: "Discrete Mathematics", marks: 8 },
+          { subject: "English Communication", marks: 10 },
+          { subject: "Physics", marks: 7 }
+        ],
+        final: [
+          { subject: "Programming Fundamentals", marks: 78 },
+          { subject: "Discrete Mathematics", marks: 74 },
+          { subject: "English Communication", marks: 81 },
+          { subject: "Physics", marks: 69 }
+        ]
+      },
+      "Semester 2": {
+        assignment: [
+          { subject: "Data Structures", marks: 19 },
+          { subject: "Computer Architecture", marks: 18 },
+          { subject: "Calculus II", marks: 20 },
+          { subject: "Statistics", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Data Structures", marks: 8 },
+          { subject: "Computer Architecture", marks: 9 },
+          { subject: "Calculus II", marks: 7 },
+          { subject: "Statistics", marks: 8 }
+        ],
+        final: [
+          { subject: "Data Structures", marks: 85 },
+          { subject: "Computer Architecture", marks: 79 },
+          { subject: "Calculus II", marks: 83 },
+          { subject: "Statistics", marks: 75 }
+        ]
+      },
+      "Semester 3": {
+        assignment: [
+          { subject: "Algorithms", marks: 20 },
+          { subject: "Digital Logic Design", marks: 19 },
+          { subject: "Object Oriented Programming", marks: 18 },
+          { subject: "Numerical Methods", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Algorithms", marks: 9 },
+          { subject: "Digital Logic Design", marks: 8 },
+          { subject: "Object Oriented Programming", marks: 9 },
+          { subject: "Numerical Methods", marks: 8 }
+        ],
+        final: [
+          { subject: "Algorithms", marks: 88 },
+          { subject: "Digital Logic Design", marks: 84 },
+          { subject: "Object Oriented Programming", marks: 82 },
+          { subject: "Numerical Methods", marks: 79 }
+        ]
+      },
+      "Semester 4": {
+        assignment: [
+          { subject: "Database Systems", marks: 17 },
+          { subject: "Microprocessors", marks: 18 },
+          { subject: "Software Engineering", marks: 20 },
+          { subject: "Linear Algebra", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Database Systems", marks: 10 },
+          { subject: "Microprocessors", marks: 8 },
+          { subject: "Software Engineering", marks: 9 },
+          { subject: "Linear Algebra", marks: 9 }
+        ],
+        final: [
+          { subject: "Database Systems", marks: 90 },
+          { subject: "Microprocessors", marks: 84 },
+          { subject: "Software Engineering", marks: 88 },
+          { subject: "Linear Algebra", marks: 86 }
+        ]
+      },
+      "Semester 5": {
+        assignment: [
+          { subject: "Operating Systems", marks: 20 },
+          { subject: "Computer Networks", marks: 19 },
+          { subject: "Theory of Computation", marks: 18 },
+          { subject: "Economics", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Operating Systems", marks: 9 },
+          { subject: "Computer Networks", marks: 8 },
+          { subject: "Theory of Computation", marks: 9 },
+          { subject: "Economics", marks: 7 }
+        ],
+        final: [
+          { subject: "Operating Systems", marks: 92 },
+          { subject: "Computer Networks", marks: 88 },
+          { subject: "Theory of Computation", marks: 79 },
+          { subject: "Economics", marks: 80 }
+        ]
+      },
+      "Semester 6": {
+        assignment: [
+          { subject: "Computer Graphics", marks: 19 },
+          { subject: "Compiler Design", marks: 18 },
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Digital Image Processing", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Computer Graphics", marks: 8 },
+          { subject: "Compiler Design", marks: 9 },
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Digital Image Processing", marks: 8 }
+        ],
+        final: [
+          { subject: "Computer Graphics", marks: 89 },
+          { subject: "Compiler Design", marks: 87 },
+          { subject: "Artificial Intelligence", marks: 91 },
+          { subject: "Digital Image Processing", marks: 84 }
+        ]
+      },
+      "Semester 7": {
+        assignment: [
+          { subject: "Machine Learning", marks: 20 },
+          { subject: "Neural Networks", marks: 19 },
+          { subject: "Data Mining", marks: 18 },
+          { subject: "Information Security", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Machine Learning", marks: 9 },
+          { subject: "Neural Networks", marks: 9 },
+          { subject: "Data Mining", marks: 8 },
+          { subject: "Information Security", marks: 8 }
+        ],
+        final: [
+          { subject: "Machine Learning", marks: 93 },
+          { subject: "Neural Networks", marks: 91 },
+          { subject: "Data Mining", marks: 85 },
+          { subject: "Information Security", marks: 88 }
+        ]
+      },
+      "Semester 8": {
+        assignment: [
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Cloud Computing", marks: 19 },
+          { subject: "Big Data Analytics", marks: 18 },
+          { subject: "Project Work", marks: 20 }
+        ],
+        classtest: [
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Cloud Computing", marks: 8 },
+          { subject: "Big Data Analytics", marks: 9 },
+          { subject: "Project Work", marks: 10 }
+        ],
+        final: [
+          { subject: "Artificial Intelligence", marks: 95 },
+          { subject: "Cloud Computing", marks: 92 },
+          { subject: "Big Data Analytics", marks: 89 },
+          { subject: "Project Work", marks: 97 }
+        ]
+      }
+    }
+  },
+
+  "20502004680": {
+    name: "Khodeja Aktar",
+    department: "Computer Science & Engineering",
+    session: "2020-21",
+       results: {
+      "Semester 1": {
+        assignment: [
+          { subject: "Programming Fundamentals", marks: 18 },
+          { subject: "Discrete Mathematics", marks: 17 },
+          { subject: "English Communication", marks: 20 },
+          { subject: "Physics", marks: 16 }
+        ],
+        classtest: [
+          { subject: "Programming Fundamentals", marks: 9 },
+          { subject: "Discrete Mathematics", marks: 8 },
+          { subject: "English Communication", marks: 10 },
+          { subject: "Physics", marks: 7 }
+        ],
+        final: [
+          { subject: "Programming Fundamentals", marks: 78 },
+          { subject: "Discrete Mathematics", marks: 74 },
+          { subject: "English Communication", marks: 81 },
+          { subject: "Physics", marks: 69 }
+        ]
+      },
+      "Semester 2": {
+        assignment: [
+          { subject: "Data Structures", marks: 19 },
+          { subject: "Computer Architecture", marks: 18 },
+          { subject: "Calculus II", marks: 20 },
+          { subject: "Statistics", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Data Structures", marks: 8 },
+          { subject: "Computer Architecture", marks: 9 },
+          { subject: "Calculus II", marks: 7 },
+          { subject: "Statistics", marks: 8 }
+        ],
+        final: [
+          { subject: "Data Structures", marks: 85 },
+          { subject: "Computer Architecture", marks: 79 },
+          { subject: "Calculus II", marks: 83 },
+          { subject: "Statistics", marks: 75 }
+        ]
+      },
+      "Semester 3": {
+        assignment: [
+          { subject: "Algorithms", marks: 20 },
+          { subject: "Digital Logic Design", marks: 19 },
+          { subject: "Object Oriented Programming", marks: 18 },
+          { subject: "Numerical Methods", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Algorithms", marks: 9 },
+          { subject: "Digital Logic Design", marks: 8 },
+          { subject: "Object Oriented Programming", marks: 9 },
+          { subject: "Numerical Methods", marks: 8 }
+        ],
+        final: [
+          { subject: "Algorithms", marks: 88 },
+          { subject: "Digital Logic Design", marks: 84 },
+          { subject: "Object Oriented Programming", marks: 82 },
+          { subject: "Numerical Methods", marks: 79 }
+        ]
+      },
+      "Semester 4": {
+        assignment: [
+          { subject: "Database Systems", marks: 17 },
+          { subject: "Microprocessors", marks: 18 },
+          { subject: "Software Engineering", marks: 20 },
+          { subject: "Linear Algebra", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Database Systems", marks: 10 },
+          { subject: "Microprocessors", marks: 8 },
+          { subject: "Software Engineering", marks: 9 },
+          { subject: "Linear Algebra", marks: 9 }
+        ],
+        final: [
+          { subject: "Database Systems", marks: 90 },
+          { subject: "Microprocessors", marks: 84 },
+          { subject: "Software Engineering", marks: 88 },
+          { subject: "Linear Algebra", marks: 86 }
+        ]
+      },
+      "Semester 5": {
+        assignment: [
+          { subject: "Operating Systems", marks: 20 },
+          { subject: "Computer Networks", marks: 19 },
+          { subject: "Theory of Computation", marks: 18 },
+          { subject: "Economics", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Operating Systems", marks: 9 },
+          { subject: "Computer Networks", marks: 8 },
+          { subject: "Theory of Computation", marks: 9 },
+          { subject: "Economics", marks: 7 }
+        ],
+        final: [
+          { subject: "Operating Systems", marks: 92 },
+          { subject: "Computer Networks", marks: 88 },
+          { subject: "Theory of Computation", marks: 79 },
+          { subject: "Economics", marks: 80 }
+        ]
+      },
+      "Semester 6": {
+        assignment: [
+          { subject: "Computer Graphics", marks: 19 },
+          { subject: "Compiler Design", marks: 18 },
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Digital Image Processing", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Computer Graphics", marks: 8 },
+          { subject: "Compiler Design", marks: 9 },
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Digital Image Processing", marks: 8 }
+        ],
+        final: [
+          { subject: "Computer Graphics", marks: 89 },
+          { subject: "Compiler Design", marks: 87 },
+          { subject: "Artificial Intelligence", marks: 91 },
+          { subject: "Digital Image Processing", marks: 84 }
+        ]
+      },
+      "Semester 7": {
+        assignment: [
+          { subject: "Machine Learning", marks: 20 },
+          { subject: "Neural Networks", marks: 19 },
+          { subject: "Data Mining", marks: 18 },
+          { subject: "Information Security", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Machine Learning", marks: 9 },
+          { subject: "Neural Networks", marks: 9 },
+          { subject: "Data Mining", marks: 8 },
+          { subject: "Information Security", marks: 8 }
+        ],
+        final: [
+          { subject: "Machine Learning", marks: 93 },
+          { subject: "Neural Networks", marks: 91 },
+          { subject: "Data Mining", marks: 85 },
+          { subject: "Information Security", marks: 88 }
+        ]
+      },
+      "Semester 8": {
+        assignment: [
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Cloud Computing", marks: 19 },
+          { subject: "Big Data Analytics", marks: 18 },
+          { subject: "Project Work", marks: 20 }
+        ],
+        classtest: [
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Cloud Computing", marks: 8 },
+          { subject: "Big Data Analytics", marks: 9 },
+          { subject: "Project Work", marks: 10 }
+        ],
+        final: [
+          { subject: "Artificial Intelligence", marks: 95 },
+          { subject: "Cloud Computing", marks: 92 },
+          { subject: "Big Data Analytics", marks: 89 },
+          { subject: "Project Work", marks: 97 }
+        ]
+      }
+    }
+  },
+
+  "20502004693": {
+    name: "Mst Lucky Aktar",
+    department: "Computer Science & Engineering",
+    session: "2020-21",
+       results: {
+      "Semester 1": {
+        assignment: [
+          { subject: "Programming Fundamentals", marks: 18 },
+          { subject: "Discrete Mathematics", marks: 17 },
+          { subject: "English Communication", marks: 20 },
+          { subject: "Physics", marks: 16 }
+        ],
+        classtest: [
+          { subject: "Programming Fundamentals", marks: 9 },
+          { subject: "Discrete Mathematics", marks: 8 },
+          { subject: "English Communication", marks: 10 },
+          { subject: "Physics", marks: 7 }
+        ],
+        final: [
+          { subject: "Programming Fundamentals", marks: 78 },
+          { subject: "Discrete Mathematics", marks: 74 },
+          { subject: "English Communication", marks: 81 },
+          { subject: "Physics", marks: 69 }
+        ]
+      },
+      "Semester 2": {
+        assignment: [
+          { subject: "Data Structures", marks: 19 },
+          { subject: "Computer Architecture", marks: 18 },
+          { subject: "Calculus II", marks: 20 },
+          { subject: "Statistics", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Data Structures", marks: 8 },
+          { subject: "Computer Architecture", marks: 9 },
+          { subject: "Calculus II", marks: 7 },
+          { subject: "Statistics", marks: 8 }
+        ],
+        final: [
+          { subject: "Data Structures", marks: 85 },
+          { subject: "Computer Architecture", marks: 79 },
+          { subject: "Calculus II", marks: 83 },
+          { subject: "Statistics", marks: 75 }
+        ]
+      },
+      "Semester 3": {
+        assignment: [
+          { subject: "Algorithms", marks: 20 },
+          { subject: "Digital Logic Design", marks: 19 },
+          { subject: "Object Oriented Programming", marks: 18 },
+          { subject: "Numerical Methods", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Algorithms", marks: 9 },
+          { subject: "Digital Logic Design", marks: 8 },
+          { subject: "Object Oriented Programming", marks: 9 },
+          { subject: "Numerical Methods", marks: 8 }
+        ],
+        final: [
+          { subject: "Algorithms", marks: 88 },
+          { subject: "Digital Logic Design", marks: 84 },
+          { subject: "Object Oriented Programming", marks: 82 },
+          { subject: "Numerical Methods", marks: 79 }
+        ]
+      },
+      "Semester 4": {
+        assignment: [
+          { subject: "Database Systems", marks: 17 },
+          { subject: "Microprocessors", marks: 18 },
+          { subject: "Software Engineering", marks: 20 },
+          { subject: "Linear Algebra", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Database Systems", marks: 10 },
+          { subject: "Microprocessors", marks: 8 },
+          { subject: "Software Engineering", marks: 9 },
+          { subject: "Linear Algebra", marks: 9 }
+        ],
+        final: [
+          { subject: "Database Systems", marks: 90 },
+          { subject: "Microprocessors", marks: 84 },
+          { subject: "Software Engineering", marks: 88 },
+          { subject: "Linear Algebra", marks: 86 }
+        ]
+      },
+      "Semester 5": {
+        assignment: [
+          { subject: "Operating Systems", marks: 20 },
+          { subject: "Computer Networks", marks: 19 },
+          { subject: "Theory of Computation", marks: 18 },
+          { subject: "Economics", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Operating Systems", marks: 9 },
+          { subject: "Computer Networks", marks: 8 },
+          { subject: "Theory of Computation", marks: 9 },
+          { subject: "Economics", marks: 7 }
+        ],
+        final: [
+          { subject: "Operating Systems", marks: 92 },
+          { subject: "Computer Networks", marks: 88 },
+          { subject: "Theory of Computation", marks: 79 },
+          { subject: "Economics", marks: 80 }
+        ]
+      },
+      "Semester 6": {
+        assignment: [
+          { subject: "Computer Graphics", marks: 19 },
+          { subject: "Compiler Design", marks: 18 },
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Digital Image Processing", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Computer Graphics", marks: 8 },
+          { subject: "Compiler Design", marks: 9 },
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Digital Image Processing", marks: 8 }
+        ],
+        final: [
+          { subject: "Computer Graphics", marks: 89 },
+          { subject: "Compiler Design", marks: 87 },
+          { subject: "Artificial Intelligence", marks: 91 },
+          { subject: "Digital Image Processing", marks: 84 }
+        ]
+      },
+      "Semester 7": {
+        assignment: [
+          { subject: "Machine Learning", marks: 20 },
+          { subject: "Neural Networks", marks: 19 },
+          { subject: "Data Mining", marks: 18 },
+          { subject: "Information Security", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Machine Learning", marks: 9 },
+          { subject: "Neural Networks", marks: 9 },
+          { subject: "Data Mining", marks: 8 },
+          { subject: "Information Security", marks: 8 }
+        ],
+        final: [
+          { subject: "Machine Learning", marks: 93 },
+          { subject: "Neural Networks", marks: 91 },
+          { subject: "Data Mining", marks: 85 },
+          { subject: "Information Security", marks: 88 }
+        ]
+      },
+      "Semester 8": {
+        assignment: [
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Cloud Computing", marks: 19 },
+          { subject: "Big Data Analytics", marks: 18 },
+          { subject: "Project Work", marks: 20 }
+        ],
+        classtest: [
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Cloud Computing", marks: 8 },
+          { subject: "Big Data Analytics", marks: 9 },
+          { subject: "Project Work", marks: 10 }
+        ],
+        final: [
+          { subject: "Artificial Intelligence", marks: 95 },
+          { subject: "Cloud Computing", marks: 92 },
+          { subject: "Big Data Analytics", marks: 89 },
+          { subject: "Project Work", marks: 97 }
+        ]
+      }
+    }
+  },
+
+  "20502004750": {
+    name: "Sabbir Hasan",
+    department: "Computer Science & Engineering",
+    session: "2020-21",
+        results: {
+      "Semester 1": {
+        assignment: [
+          { subject: "Programming Fundamentals", marks: 18 },
+          { subject: "Discrete Mathematics", marks: 17 },
+          { subject: "English Communication", marks: 20 },
+          { subject: "Physics", marks: 16 }
+        ],
+        classtest: [
+          { subject: "Programming Fundamentals", marks: 9 },
+          { subject: "Discrete Mathematics", marks: 8 },
+          { subject: "English Communication", marks: 10 },
+          { subject: "Physics", marks: 7 }
+        ],
+        final: [
+          { subject: "Programming Fundamentals", marks: 78 },
+          { subject: "Discrete Mathematics", marks: 74 },
+          { subject: "English Communication", marks: 81 },
+          { subject: "Physics", marks: 69 }
+        ]
+      },
+      "Semester 2": {
+        assignment: [
+          { subject: "Data Structures", marks: 19 },
+          { subject: "Computer Architecture", marks: 18 },
+          { subject: "Calculus II", marks: 20 },
+          { subject: "Statistics", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Data Structures", marks: 8 },
+          { subject: "Computer Architecture", marks: 9 },
+          { subject: "Calculus II", marks: 7 },
+          { subject: "Statistics", marks: 8 }
+        ],
+        final: [
+          { subject: "Data Structures", marks: 85 },
+          { subject: "Computer Architecture", marks: 79 },
+          { subject: "Calculus II", marks: 83 },
+          { subject: "Statistics", marks: 75 }
+        ]
+      },
+      "Semester 3": {
+        assignment: [
+          { subject: "Algorithms", marks: 20 },
+          { subject: "Digital Logic Design", marks: 19 },
+          { subject: "Object Oriented Programming", marks: 18 },
+          { subject: "Numerical Methods", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Algorithms", marks: 9 },
+          { subject: "Digital Logic Design", marks: 8 },
+          { subject: "Object Oriented Programming", marks: 9 },
+          { subject: "Numerical Methods", marks: 8 }
+        ],
+        final: [
+          { subject: "Algorithms", marks: 88 },
+          { subject: "Digital Logic Design", marks: 84 },
+          { subject: "Object Oriented Programming", marks: 82 },
+          { subject: "Numerical Methods", marks: 79 }
+        ]
+      },
+      "Semester 4": {
+        assignment: [
+          { subject: "Database Systems", marks: 17 },
+          { subject: "Microprocessors", marks: 18 },
+          { subject: "Software Engineering", marks: 20 },
+          { subject: "Linear Algebra", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Database Systems", marks: 10 },
+          { subject: "Microprocessors", marks: 8 },
+          { subject: "Software Engineering", marks: 9 },
+          { subject: "Linear Algebra", marks: 9 }
+        ],
+        final: [
+          { subject: "Database Systems", marks: 90 },
+          { subject: "Microprocessors", marks: 84 },
+          { subject: "Software Engineering", marks: 88 },
+          { subject: "Linear Algebra", marks: 86 }
+        ]
+      },
+      "Semester 5": {
+        assignment: [
+          { subject: "Operating Systems", marks: 20 },
+          { subject: "Computer Networks", marks: 19 },
+          { subject: "Theory of Computation", marks: 18 },
+          { subject: "Economics", marks: 19 }
+        ],
+        classtest: [
+          { subject: "Operating Systems", marks: 9 },
+          { subject: "Computer Networks", marks: 8 },
+          { subject: "Theory of Computation", marks: 9 },
+          { subject: "Economics", marks: 7 }
+        ],
+        final: [
+          { subject: "Operating Systems", marks: 92 },
+          { subject: "Computer Networks", marks: 88 },
+          { subject: "Theory of Computation", marks: 79 },
+          { subject: "Economics", marks: 80 }
+        ]
+      },
+      "Semester 6": {
+        assignment: [
+          { subject: "Computer Graphics", marks: 19 },
+          { subject: "Compiler Design", marks: 18 },
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Digital Image Processing", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Computer Graphics", marks: 8 },
+          { subject: "Compiler Design", marks: 9 },
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Digital Image Processing", marks: 8 }
+        ],
+        final: [
+          { subject: "Computer Graphics", marks: 89 },
+          { subject: "Compiler Design", marks: 87 },
+          { subject: "Artificial Intelligence", marks: 91 },
+          { subject: "Digital Image Processing", marks: 84 }
+        ]
+      },
+      "Semester 7": {
+        assignment: [
+          { subject: "Machine Learning", marks: 20 },
+          { subject: "Neural Networks", marks: 19 },
+          { subject: "Data Mining", marks: 18 },
+          { subject: "Information Security", marks: 17 }
+        ],
+        classtest: [
+          { subject: "Machine Learning", marks: 9 },
+          { subject: "Neural Networks", marks: 9 },
+          { subject: "Data Mining", marks: 8 },
+          { subject: "Information Security", marks: 8 }
+        ],
+        final: [
+          { subject: "Machine Learning", marks: 93 },
+          { subject: "Neural Networks", marks: 91 },
+          { subject: "Data Mining", marks: 85 },
+          { subject: "Information Security", marks: 88 }
+        ]
+      },
+      "Semester 8": {
+        assignment: [
+          { subject: "Artificial Intelligence", marks: 20 },
+          { subject: "Cloud Computing", marks: 19 },
+          { subject: "Big Data Analytics", marks: 18 },
+          { subject: "Project Work", marks: 20 }
+        ],
+        classtest: [
+          { subject: "Artificial Intelligence", marks: 9 },
+          { subject: "Cloud Computing", marks: 8 },
+          { subject: "Big Data Analytics", marks: 9 },
+          { subject: "Project Work", marks: 10 }
+        ],
+        final: [
+          { subject: "Artificial Intelligence", marks: 95 },
+          { subject: "Cloud Computing", marks: 92 },
+          { subject: "Big Data Analytics", marks: 89 },
+          { subject: "Project Work", marks: 97 }
+        ]
+      }
+    }
+  }
+};
+
+
+    const regInput = document.getElementById("regNo");
+    const searchBtn = document.getElementById("searchBtn");
+    const resultSection = document.getElementById("resultSection");
+    const studentName = document.getElementById("studentName");
+    const studentDept = document.getElementById("studentDept");
+    const studentSession = document.getElementById("studentSession");
+    const semesterSelect = document.getElementById("semesterSelect");
+    const typeSelect = document.getElementById("typeSelect");
+    const marksSection = document.getElementById("marksSection");
+    const overallSection = document.getElementById("overallSection");
+
+    let currentStudent = null;
+
+    // Search Button Click
+    searchBtn.addEventListener("click", () => {
+      const reg = regInput.value.trim();
+      if (!reg) {
+        alert("Please enter a Registration No.");
+        return;
+      }
+      if (!studentData[reg]) {
+        alert("No student found for this Registration No.");
+        resultSection.style.display = "none";
+        return;
+      }
+
+      currentStudent = studentData[reg];
+      studentName.textContent = currentStudent.name;
+      studentDept.textContent = currentStudent.department;
+      studentSession.textContent = currentStudent.session;
+      resultSection.style.display = "block";
+
+      // Populate semester dropdown
+      semesterSelect.innerHTML = '<option selected disabled>Choose...</option>';
+      for (const sem in currentStudent.results) {
+        const opt = document.createElement("option");
+        opt.value = sem;
+        opt.textContent = sem;
+        semesterSelect.appendChild(opt);
+      }
+      marksSection.innerHTML = "";
+      overallSection.innerHTML = "";
+    });
+
+    // Show Marks
+    typeSelect.addEventListener("change", showMarks);
+    semesterSelect.addEventListener("change", showMarks);
+
+    function showMarks() {
+      if (!currentStudent) return;
+      const sem = semesterSelect.value;
+      const type = typeSelect.value;
+      if (!sem || !type) return;
+
+      const marksData = currentStudent.results[sem][type];
+      if (!marksData) {
+        marksSection.innerHTML = "<p class='text-danger mt-3'>No data available for this selection.</p>";
+        return;
+      }
+
+      let total = 0;
+      let html = `
+        <h5 class="mt-4">${sem} - ${type === "final" ? "Semester Final" : type}</h5>
+        <table class="table table-bordered mt-2">
+          <thead><tr><th>#</th><th>Subject</th><th>Marks</th></tr></thead>
+          <tbody>
+      `;
+      marksData.forEach((item, i) => {
+        total += item.marks;
+        html += `<tr><td>${i + 1}</td><td>${item.subject}</td><td>${item.marks}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+
+      // GPA (4.00 Scale)
+      const avg = total / marksData.length;
+      const gpa = ((avg / 100) * 4).toFixed(2);
+
+      html += `<p><strong>Average Marks:</strong> ${avg.toFixed(2)}</p>`;
+      html += `<p><strong>GPA (out of 4.00):</strong> ${gpa}</p>`;
+
+      marksSection.innerHTML = html;
+
+      // Show Overall CGPA for all semesters (based on Final)
+      calculateOverallCGPA(currentStudent);
+    }
+
+    function calculateOverallCGPA(student) {
+      let totalGPA = 0, count = 0;
+      for (const sem in student.results) {
+        const finalMarks = student.results[sem].final;
+        if (finalMarks) {
+          const avg = finalMarks.reduce((s, m) => s + m.marks, 0) / finalMarks.length;
+          const gpa = (avg / 100) * 4;
+          totalGPA += gpa;
+          count++;
+        }
+      }
+      const cgpa = (totalGPA / count).toFixed(2);
+      overallSection.innerHTML = `
+        <div class="alert alert-light border mt-4">
+          <strong>Overall CGPA (up to ${count} Semesters):</strong> ${cgpa} / 4.00
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
